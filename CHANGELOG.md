@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Prettier formatting for staged JavaScript, TypeScript, CSS, and SCSS files.
 - Automatic provisioning of WordPress Prettier configuration.
+- Pre-push validation for JavaScript, TypeScript, and stylesheets.
+
+### Changed
+
+- Moved TypeScript validation from pre-commit to pre-push.
 
 ## [0.3.0]
 

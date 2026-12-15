@@ -57,10 +57,7 @@ export function planProvisioning(
 		changes.push( packageChange );
 	}
 
-	const huskyChange = planHusky();
-	if ( huskyChange ) {
-		changes.push( huskyChange );
-	}
+	changes.push( ...planHusky() );
 
 	const lintStagedChange = planLintStaged();
 	if ( lintStagedChange ) {
