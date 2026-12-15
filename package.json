@@ -20,10 +20,11 @@
 	"scripts": {
 		"ai-zip": "rm -f dev-tools-ai.zip && git ls-files --cached --others --exclude-standard | sort -u | zip -q dev-tools-ai.zip -@",
 		"build": "tsc",
-		"typecheck": "tsc --noEmit",
-		"prepack": "npm run build",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"prepack": "npm run build",
+		"lint:js": "eslint \"src/**/*.ts\"",
+		"typecheck": "tsc --noEmit"
 	},
 	"publishConfig": {
 		"access": "public"
@@ -33,9 +34,11 @@
 		"@types/semver": "^7.8.0",
 		"@wordpress/prettier-config": "^5.3.0",
 		"eslint": "^10.17.0",
+		"globals": "^17.15.0",
 		"prettier": "npm:wp-prettier@^3.9.6",
 		"stylelint": "^18.2.0",
-		"typescript": "^7.0.2"
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"@typescript/native": "npm:typescript@^7.0.2"
 	},
 	"dependencies": {
 		"@wordpress/eslint-plugin": "^29.0.0",

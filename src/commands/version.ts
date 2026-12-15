@@ -62,8 +62,9 @@ function isValidVersion( version: string ): boolean {
 /**
  * Validate consistency across version-bearing files.
  *
- * @param staged  Whether to read from the Git index.
- * @param options Version validation options.
+ * @param staged                          Whether to read from the Git index.
+ * @param options                         Version validation options.
+ * @param options.allowUntrackedLockfiles Whether to allow lockfiles that are not tracked by Git.
  * @return Whether validation passed.
  */
 export function checkVersions(

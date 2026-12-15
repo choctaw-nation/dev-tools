@@ -13,7 +13,7 @@ import { checkChangelog } from './changelog.js';
 /**
  * Prepare an updated npm lockfile without changing dependencies.
  *
- * @param file	npm lockfile path.
+ * @param file    npm lockfile path.
  * @param current Current version.
  * @param next    Next release version.
  * @return Updated lockfile contents.
@@ -267,7 +267,7 @@ function updateJsonVersion(
 /**
  * Prepare an updated WordPress version header.
  *
- * @param file   WordPress header file path.
+ * @param file    WordPress header file path.
  * @param current Current version.
  * @param next    Next release version.
  * @return Updated file contents.

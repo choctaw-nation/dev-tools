@@ -47,7 +47,7 @@ function runNpmInstall(): Promise< {
 /**
  * Install npm dependencies with optional lockfile recovery.
  *
- * @throws If dependency installation fails.
+ * @throws {Error} If dependency installation fails.
  */
 async function installNpmDependencies(): Promise< void > {
 	const result = await runNpmInstall();

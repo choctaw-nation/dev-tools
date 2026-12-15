@@ -221,7 +221,6 @@ function normalizeLegacyStylelint( content: string ): string {
 export function planStylelint( config: Config ): FileChange | null {
 	const path = 'stylelint.config.mjs';
 	const before = existsSync( path ) ? readFile( path ) : null;
-	const { sourceRoot } = resolvePaths( config );
 
 	if ( before !== null ) {
 		if (
@@ -230,6 +229,7 @@ export function planStylelint( config: Config ): FileChange | null {
 			return null;
 		}
 
+		const { sourceRoot } = resolvePaths( config );
 		const legacy = readFileSync(
 			new URL(
 				`../../templates/legacy/stylelint-${ config.type }.mjs`,
@@ -262,6 +262,7 @@ export function planStylelint( config: Config ): FileChange | null {
 		}
 	}
 
+	const { sourceRoot } = resolvePaths( config );
 	const after = before?.includes( '_bs_breakpoints.scss' )
 		? generateStylelintConfig( config, sourceRoot ).replace(
 				'_bs-breakpoints.scss',

@@ -3,7 +3,6 @@ import { readFile } from '../lib/files.js';
 import { standards } from '../standards.js';
 
 const FILE = standards.changelog.file;
-const STAGED = process.argv.includes( '--staged' );
 
 const CATEGORIES = new Set( [
 	'Added',

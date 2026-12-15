@@ -41,7 +41,6 @@ export function lintPhp( files: string[] ): boolean {
 	const paths = resolvePaths( config );
 
 	const sourceRoot = resolve( paths.sourceRoot );
-	const phpRoot = resolve( paths.phpRoot );
 
 	const phpFiles = files
 		.map( ( file ) => resolve( file ) )
@@ -60,6 +59,7 @@ export function lintPhp( files: string[] ): boolean {
 		return true;
 	}
 
+	const phpRoot = resolve( paths.phpRoot );
 	const status = runPhpLinter( 'phpcbf', phpFiles, phpRoot );
 
 	if ( ! [ 0, 1, 2 ].includes( status ) ) {

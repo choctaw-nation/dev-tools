@@ -34,16 +34,16 @@ const riskPatterns = {
  *
  * @param specifier Exact npm package name and version.
  */
-export function auditNpmScript(specifier: string): void {
-	const separator = specifier.lastIndexOf('@');
-	const name = specifier.slice(0, separator);
-	const version = specifier.slice(separator + 1);
+export function auditNpmScript( specifier: string ): void {
+	const separator = specifier.lastIndexOf( '@' );
+	const name = specifier.slice( 0, separator );
+	const version = specifier.slice( separator + 1 );
 
 	if (
 		separator <= 0 ||
-		!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(name) ||
-		!/^\d/.test(version) ||
-		!semver.valid(version)
+		! /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test( name ) ||
+		! /^\d/.test( version ) ||
+		! semver.valid( version )
 	) {
 		throw new Error(
 			'Provide an exact package version, e.g. @parcel/watcher@2.5.6.'
@@ -51,25 +51,25 @@ export function auditNpmScript(specifier: string): void {
 	}
 
 	const auditRoot = '.tmp/npm-audit';
-	const safeName = specifier.replace(/^@/, '').replace(/[/@]/g, '-');
+	const safeName = specifier.replace( /^@/, '' ).replace( /[/@]/g, '-' );
 
-	mkdirSync(auditRoot, { recursive: true });
+	mkdirSync( auditRoot, { recursive: true } );
 
-	const directory = mkdtempSync(join(auditRoot, `${safeName}-`));
+	const directory = mkdtempSync( join( auditRoot, `${ safeName }-` ) );
 
-	console.log(`Auditing ${specifier}`);
+	console.log( `Auditing ${ specifier }` );
 
-	const explanation = spawnSync('npm', ['explain', specifier], {
+	const explanation = spawnSync( 'npm', [ 'explain', specifier ], {
 		encoding: 'utf8',
-	});
+	} );
 
-	if (explanation.error) {
+	if ( explanation.error ) {
 		throw explanation.error;
 	}
 
 	writeFileSync(
-		join(directory, 'explain.txt'),
-		(explanation.stdout ?? '') + (explanation.stderr ?? '')
+		join( directory, 'explain.txt' ),
+		( explanation.stdout ?? '' ) + ( explanation.stderr ?? '' )
 	);
 
 	const metadata = execFileSync(
@@ -85,7 +85,7 @@ export function auditNpmScript(specifier: string): void {
 		{ encoding: 'utf8' }
 	);
 
-	writeFileSync(join(directory, 'npm-view.json'), metadata);
+	writeFileSync( join( directory, 'npm-view.json' ), metadata );
 
 	const archive = execFileSync(
 		'npm',
@@ -100,13 +100,13 @@ export function auditNpmScript(specifier: string): void {
 		{ encoding: 'utf8' }
 	);
 
-	writeFileSync(join(directory, 'npm-pack.json'), archive);
+	writeFileSync( join( directory, 'npm-pack.json' ), archive );
 
-	const packed = inspectLifecycleScripts(directory, archive);
+	const packed = inspectLifecycleScripts( directory, archive );
 
-	scanPackage(directory, packed);
+	scanPackage( directory, packed );
 
-	console.log(`Package collected: ${directory}`);
+	console.log( `Package collected: ${ directory }` );
 }
 
 /**
@@ -119,31 +119,31 @@ function inspectLifecycleScripts(
 	directory: string,
 	archive: string
 ): PackedPackage {
-	const packages = JSON.parse(archive) as Record<string, PackedPackage>;
-	const [packed] = Object.values(packages);
+	const packages = JSON.parse( archive ) as Record< string, PackedPackage >;
+	const [ packed ] = Object.values( packages );
 
 	if (
-		!packed?.filename ||
-		basename(packed.filename) !== packed.filename ||
-		!packed.filename.endsWith('.tgz') ||
-		!Array.isArray(packed.files)
+		! packed?.filename ||
+		basename( packed.filename ) !== packed.filename ||
+		! packed.filename.endsWith( '.tgz' ) ||
+		! Array.isArray( packed.files )
 	) {
-		throw new Error('Invalid npm pack metadata.');
+		throw new Error( 'Invalid npm pack metadata.' );
 	}
 
 	const manifest = execFileSync(
 		'tar',
 		[
 			'-xOzf',
-			join(directory, packed.filename),
+			join( directory, packed.filename ),
 			'--',
 			'package/package.json',
 		],
 		{ encoding: 'utf8' }
 	);
 
-	const pkg = JSON.parse(manifest) as {
-		scripts?: Record<string, string>;
+	const pkg = JSON.parse( manifest ) as {
+		scripts?: Record< string, string >;
 		gypfile?: boolean;
 	};
 
@@ -161,29 +161,31 @@ function inspectLifecycleScripts(
 
 	const findings: string[] = [];
 
-	for (const name of lifecycle) {
-		if (scripts[name]) {
-			findings.push(`${name}: ${scripts[name]}`);
+	for ( const name of lifecycle ) {
+		if ( scripts[ name ] ) {
+			findings.push( `${ name }: ${ scripts[ name ] }` );
 		}
 	}
 
-	const hasBinding = packed.files.some((file) => file.path === 'binding.gyp');
+	const hasBinding = packed.files.some(
+		( file ) => file.path === 'binding.gyp'
+	);
 
 	if (
 		hasBinding &&
 		pkg.gypfile !== false &&
-		!scripts.preinstall &&
-		!scripts.install
+		! scripts.preinstall &&
+		! scripts.install
 	) {
-		findings.push('install: node-gyp rebuild (implicit)');
+		findings.push( 'install: node-gyp rebuild (implicit)' );
 	}
 
-	writeFileSync(join(directory, 'package.json'), manifest);
+	writeFileSync( join( directory, 'package.json' ), manifest );
 
 	writeFileSync(
-		join(directory, 'lifecycle-scripts.txt'),
+		join( directory, 'lifecycle-scripts.txt' ),
 		findings.length
-			? findings.join('\n') + '\n'
+			? findings.join( '\n' ) + '\n'
 			: 'No lifecycle scripts detected.\n'
 	);
 
@@ -197,33 +199,35 @@ function inspectLifecycleScripts(
  * @param path    Relative package file path.
  * @return File contents, or null if the file cannot be scanned.
  */
-function readArchiveFile(archive: string, path: string): string | null {
+function readArchiveFile( archive: string, path: string ): string | null {
 	if (
-		/[\x00-\x1f\x7f\\*?\[\]]/.test(path) ||
+		/[\x00-\x1f\x7f\\*?\[\]]/.test( path ) ||
 		path
-			.split('/')
-			.some((segment) => !segment || segment === '.' || segment === '..')
+			.split( '/' )
+			.some(
+				( segment ) => ! segment || segment === '.' || segment === '..'
+			)
 	) {
 		return null;
 	}
 
 	const result = spawnSync(
 		'tar',
-		['-xOzf', archive, '--', `package/${path}`],
+		[ '-xOzf', archive, '--', `package/${ path }` ],
 		{
 			maxBuffer: 8 * 1024 * 1024,
 			timeout: 10_000,
 		}
 	);
 
-	if (result.error || result.status !== 0 || result.stdout.includes(0)) {
+	if ( result.error || result.status !== 0 || result.stdout.includes( 0 ) ) {
 		return null;
 	}
 
 	try {
-		return new TextDecoder('utf-8', {
+		return new TextDecoder( 'utf-8', {
 			fatal: true,
-		}).decode(result.stdout);
+		} ).decode( result.stdout );
 	} catch {
 		return null;
 	}
@@ -235,100 +239,101 @@ function readArchiveFile(archive: string, path: string): string | null {
  * @param directory Audit output directory.
  * @param packed    Validated package archive metadata.
  */
-function scanPackage(directory: string, packed: PackedPackage): void {
-	const archive = join(directory, packed.filename);
-	const output = join(directory, 'risky-patterns');
-	const categories = Object.entries(riskPatterns);
-	const allFile = join(output, 'all.txt');
-	const skippedFile = join(output, 'skipped.txt');
-	const categoryCounts = new Map<string, number>();
-	const fileCounts = new Map<string, number>();
+function scanPackage( directory: string, packed: PackedPackage ): void {
+	const archive = join( directory, packed.filename );
+	const output = join( directory, 'risky-patterns' );
+	const categories = Object.entries( riskPatterns );
+	const allFile = join( output, 'all.txt' );
+	const skippedFile = join( output, 'skipped.txt' );
+	const categoryCounts = new Map< string, number >();
+	const fileCounts = new Map< string, number >();
 
 	let matchedLines = 0;
 	let skippedFiles = 0;
 
-	mkdirSync(output, { recursive: true });
+	mkdirSync( output, { recursive: true } );
 
-	writeFileSync(allFile, '');
-	writeFileSync(skippedFile, '');
+	writeFileSync( allFile, '' );
+	writeFileSync( skippedFile, '' );
 
-	for (const [category] of categories) {
-		writeFileSync(join(output, `${category}.txt`), '');
+	for ( const [ category ] of categories ) {
+		writeFileSync( join( output, `${ category }.txt` ), '' );
 	}
 
-	for (const { path } of packed.files) {
-		const contents = readArchiveFile(archive, path);
+	for ( const { path } of packed.files ) {
+		const contents = readArchiveFile( archive, path );
 
-		if (contents === null) {
+		if ( contents === null ) {
 			skippedFiles++;
-			appendFileSync(skippedFile, JSON.stringify(path) + '\n');
+			appendFileSync( skippedFile, JSON.stringify( path ) + '\n' );
 			continue;
 		}
 
-		const lines = contents.split(/\r?\n/);
+		const lines = contents.split( /\r?\n/ );
 
-		for (const [index, line] of lines.entries()) {
-			const matches = categories.filter(([, pattern]) =>
-				pattern.test(line)
+		for ( const [ index, line ] of lines.entries() ) {
+			const matches = categories.filter( ( [ , pattern ] ) =>
+				pattern.test( line )
 			);
 
-			if (!matches.length) {
+			if ( ! matches.length ) {
 				matchedLines++;
 
-				fileCounts.set(path, (fileCounts.get(path) ?? 0) + 1);
+				fileCounts.set( path, ( fileCounts.get( path ) ?? 0 ) + 1 );
 				continue;
 			}
 
-			const finding = `${path}:${index + 1}:${line}\n`;
+			const finding = `${ path }:${ index + 1 }:${ line }\n`;
 
-			appendFileSync(allFile, finding);
+			appendFileSync( allFile, finding );
 
-			for (const [category] of matches) {
+			for ( const [ category ] of matches ) {
 				categoryCounts.set(
 					category,
-					(categoryCounts.get(category) ?? 0) + 1
+					( categoryCounts.get( category ) ?? 0 ) + 1
 				);
-				appendFileSync(join(output, `${category}.txt`), finding);
+				appendFileSync( join( output, `${ category }.txt` ), finding );
 			}
 		}
 	}
 
-	const reviewFile = join(output, 'review-first.txt');
+	const reviewFile = join( output, 'review-first.txt' );
 
-	writeFileSync(reviewFile, '');
+	writeFileSync( reviewFile, '' );
 
-	for (const [category] of categories) {
+	for ( const [ category ] of categories ) {
 		appendFileSync(
 			reviewFile,
-			readFileSync(join(output, `${category}.txt`))
+			readFileSync( join( output, `${ category }.txt` ) )
 		);
 	}
 
 	const summary = [
 		'Risky pattern summary',
 		'',
-		`Package files: ${packed.files.length}`,
-		`Scanned files: ${packed.files.length - skippedFiles}`,
-		`Skipped files: ${skippedFiles}`,
-		`Matching lines: ${matchedLines}`,
-		`Affected files: ${fileCounts.size}`,
+		`Package files: ${ packed.files.length }`,
+		`Scanned files: ${ packed.files.length - skippedFiles }`,
+		`Skipped files: ${ skippedFiles }`,
+		`Matching lines: ${ matchedLines }`,
+		`Affected files: ${ fileCounts.size }`,
 		'',
 		'Findings by category:',
 		...categories.map(
-			([category]) => `${category}: ${categoryCounts.get(category) ?? 0}`
+			( [ category ] ) =>
+				`${ category }: ${ categoryCounts.get( category ) ?? 0 }`
 		),
 		'',
 		'Most common matching files:',
-		...[...fileCounts.entries()]
-			.sort((a, b) => b[1] - a[1])
-			.slice(0, 25)
-			.map(([path, count]) => `${count}\t${path}`),
+		...[ ...fileCounts.entries() ]
+			.sort( ( a, b ) => b[ 1 ] - a[ 1 ] )
+			.slice( 0, 25 )
+			.map( ( [ path, count ] ) => `${ count }\t${ path }` ),
 		'',
 		'Pattern matching does not establish package safety.',
 		'Review lifecycle scripts and skipped files separately.',
 	];
 
-	writeFileSync(join(output, 'summary.txt'), summary.join('\n') + '\n');
+	writeFileSync( join( output, 'summary.txt' ), summary.join( '\n' ) + '\n' );
 
-	console.log(summary.join('\n'));
+	console.log( summary.join( '\n' ) );
 }

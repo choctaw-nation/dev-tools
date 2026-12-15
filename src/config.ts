@@ -1,5 +1,4 @@
 import { readFile } from './lib/files.js';
-import { resolve } from 'node:path';
 
 export type ProjectType = 'theme' | 'plugin';
 

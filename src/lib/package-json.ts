@@ -13,9 +13,9 @@ interface PackageManifest {
 /**
  * Plan changes to the repository's package manifest.
  *
- * @param needsTypeScript Whether TypeScript validation is needed.
- * @param removeLegacyEslintDependencies Whether to remove legacy ESLint dependencies.
- * @param preserveCustomEslint Whether to preserve custom ESLint configuration.
+ * @param needsTypeScript                   Whether TypeScript validation is needed.
+ * @param removeLegacyEslintDependencies    Whether to remove legacy ESLint dependencies.
+ * @param preserveCustomEslint              Whether to preserve custom ESLint configuration.
  * @param removeLegacyStylelintDependencies Whether to remove legacy Stylelint dependencies.
  * @return Proposed change, or null if unchanged.
  */
@@ -28,10 +28,9 @@ export function planPackageJson(
 	const before = readFile( 'package.json' );
 	const manifest = JSON.parse( before ) as PackageManifest;
 
-	const { version, peerDependencies } = JSON.parse(
+	const { peerDependencies } = JSON.parse(
 		readFileSync( new URL( '../../package.json', import.meta.url ), 'utf8' )
 	) as {
-		version: string;
 		peerDependencies: Record< string, string >;
 	};
 
