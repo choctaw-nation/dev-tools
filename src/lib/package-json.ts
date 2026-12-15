@@ -27,6 +27,7 @@ export function planPackageJson(
 ): FileChange | null {
 	const before = readFile( 'package.json' );
 	const manifest = JSON.parse( before ) as PackageManifest;
+	manifest.prettier ??= '@wordpress/prettier-config';
 
 	const { peerDependencies } = JSON.parse(
 		readFileSync( new URL( '../../package.json', import.meta.url ), 'utf8' )
@@ -106,6 +107,7 @@ export function planPackageJson(
 		prettier: 'npm:wp-prettier@^3',
 		'@choctawnationofoklahoma/dev-tools':
 			'file:/tmp/choctawnationofoklahoma-dev-tools-0.3.0.tgz',
+		'@wordpress/prettier-config': '^5.3.0',
 	};
 
 	for ( const [ name, constraint ] of Object.entries( required ) ) {
