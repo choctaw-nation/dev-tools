@@ -15,6 +15,7 @@ const prePush = `set -e
 npm run lint:js
 npm run lint:css
 npm run typecheck --if-present
+npm exec --offline --no -- cno check-php
 `;
 
 /**
