@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Prettier formatting for staged JavaScript, TypeScript, CSS, and SCSS files.
+
 ## [0.3.0]
 
 ### Added
