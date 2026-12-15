@@ -1,0 +1,286 @@
+<?xml version="1.0"?>
+<ruleset name="CNO PHP Coding Standard"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpcodesniffer.com/phpcs.xsd">
+	<description>
+		PHP coding standards for WordPress themes and plugins developed by the Choctaw Nation of Oklahoma.
+	</description>
+
+	<!-- Only check PHP files. -->
+	<arg name="extensions" value="php"/>
+
+	<!--
+		REPORTING
+
+		Display the identifier of each rule (called a "sniff") alongside
+		its error or warning. This makes it easier to investigate
+		violations and configure rule-specific exceptions.
+
+		Equivalent to running PHPCS with the -s flag.
+	-->
+	<arg value="s"/>
+
+	<!--
+		THIRD-PARTY DEPENDENCIES
+
+		Exclude dependencies installed by Composer and npm.
+		These files are maintained by third parties and should not
+		be modified to satisfy our coding standards.
+
+		The wildcard (*) allows these directories to be excluded
+		regardless of where they appear in the project.
+	-->
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+
+	<!--
+		GENERATED FILES
+
+		Exclude files produced by build tools and test environments.
+		We check the original source files rather than their
+		generated output.
+	-->
+	<exclude-pattern>*/dist/*</exclude-pattern>
+	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/.wp-tests/*</exclude-pattern>
+
+	<!--
+		BASE CODING STANDARDS
+
+		Inherit the official WordPress coding standards instead of
+		maintaining individual rules ourselves.
+
+		WordPress-Extra includes WordPress-Core, along with additional
+		checks for security, deprecated functions, and PHP best practices.
+
+		To disable a rule, add an <exclude> element inside the
+		appropriate ruleset.
+
+		Prefer excluding individual error codes over entire sniffs.
+		Document why each exception is necessary.
+	-->
+
+	<rule ref="WordPress-Extra">
+		<!-- Our websites are English-only. -->
+		<exclude name="WordPress.WP.I18n"/>
+	</rule>
+
+	<!--
+		DOCUMENTATION
+
+		WordPress-Docs enforces documentation standards for classes,
+		functions, parameters, return values, and inline comments.
+	-->
+	<rule ref="WordPress-Docs">
+
+		<!-- Allow parameter descriptions without a trailing period. -->
+		<exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+
+		<!-- Allow inline comments without trailing punctuation. -->
+		<exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
+
+	</rule>
+
+	<!--
+		WORDPRESS COMPATIBILITY
+
+		Declare the oldest version of WordPress that our code supports.
+
+		WordPress Coding Standards uses this value when checking
+		deprecated functions, parameters, capabilities, and available
+		WordPress alternatives to native PHP functions.
+
+		This does not install WordPress or guarantee compatibility with
+		every WordPress API.
+
+		Update this value when the team's minimum supported WordPress
+		version changes.
+	-->
+	<config name="minimum_wp_version" value="7.1.0"/>
+	<!--
+		RULE CUSTOMIZATION
+
+		Customize individual sniffs to accommodate our development
+		practices while retaining their underlying checks.
+
+		Available properties:
+		https://github.com/WordPress/WordPress-Coding-Standards/wiki/Customizable-sniff-properties
+	-->
+
+	<!--
+		GLOBAL FUNCTION PREFIXES
+
+		Require globally declared functions to use an approved prefix
+		to prevent naming collisions with WordPress and other extensions.
+
+		Class methods and namespaced functions do not require a prefix.
+
+		Exclude non-function checks to allow developers greater
+		flexibility when naming other PHP constructs.
+
+		To allow additional prefixes, add an <element> to the array.
+		Each prefix must contain at least four characters.
+
+		To restore a naming restriction, remove its <exclude> element.
+	-->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="cno_"/>
+			</property>
+		</properties>
+
+		<!-- Object-oriented declarations. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedInterfaceFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedTraitFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedEnumFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound"/>
+
+		<!-- Variables and constants. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound"/>
+
+		<!-- WordPress action and filter names. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound"/>
+
+		<!-- Other syntax. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedSyntaxFound"/>
+	</rule>
+
+	<!--
+		CLASS NAMESPACES
+
+		Require named classes, interfaces, traits, and enums to
+		be declared within a PHP namespace.
+
+		Namespaces prevent naming collisions between WordPress
+		core, themes, and plugins.
+
+		Only enable the missing namespace check from PSR-1.
+		All other class conventions remain governed by WordPress
+		Coding Standards.
+
+		Procedural files, such as functions.php and template files,
+		do not require a namespace unless they declare a named class.
+	-->
+	<rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+
+	<!--
+		CUSTOM CAPABILITIES
+
+		WordPress Coding Standards recognizes built-in WordPress
+		capabilities, such as edit_posts and manage_options.
+
+		Custom capabilities must be explicitly registered here to
+		prevent PHPCS from reporting them as unknown.
+
+		Add an <element> for each additional custom capability.
+		This does not register the capability within WordPress itself.
+	-->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="can_unlock_blocks"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!--
+		TESTING EXCEPTIONS
+
+		Test code has different requirements from production code.
+		For example, tests may need to interact directly with the
+		filesystem or modify environment variables.
+
+		These exceptions apply only to files inside a tests directory.
+
+		To add an exception:
+		1. Identify the sniff or error code reported by PHPCS.
+		2. Create a <rule> referencing that identifier.
+		3. Add an <exclude-pattern> targeting the tests directory.
+		4. Document why the exception is necessary.
+
+		Avoid disabling entire standards for test files.
+	-->
+
+	<!--
+		FILESYSTEM OPERATIONS
+
+		Allow tests to use native PHP filesystem functions instead
+		of their WordPress alternatives.
+
+		This supports creating, reading, writing, and removing
+		temporary files and test fixtures.
+	-->
+
+	<!-- Read files directly. -->
+	<rule ref="WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- Write content to files. -->
+	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- Write content to open file streams. -->
+	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_fwrite">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- Create temporary directories. -->
+	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_mkdir">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- Remove temporary files. -->
+	<rule ref="WordPress.WP.AlternativeFunctions.unlink_unlink">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!--
+		ERROR HANDLING
+
+		Allow the PHP error suppression operator (@) in tests where
+		a failing operation may be intentional.
+
+		Production code should handle errors explicitly.
+	-->
+	<rule ref="WordPress.PHP.NoSilencedErrors.Discouraged">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!--
+		FILE NAMING
+
+		Allow test classes to follow PHPUnit naming conventions
+		instead of WordPress production class filename conventions.
+
+		For example, ExampleTest.php instead of class-example-test.php.
+	-->
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!--
+		ENVIRONMENT CONFIGURATION
+
+		Allow tests to modify environment variables using putenv().
+		This supports configuring and isolating test environments.
+	-->
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!--
+		COMMENTED CODE
+
+		Allow comments that resemble PHP code within test files,
+		such as examples documenting expected behavior.
+	-->
+	<rule ref="Squiz.PHP.CommentedOutCode.Found">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+</ruleset>

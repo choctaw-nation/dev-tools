@@ -1,0 +1,54 @@
+{
+	"name": "@choctawnationofoklahoma/dev-tools",
+	"version": "0.3.0",
+	"prettier": "@wordpress/prettier-config",
+	"description": "Standardized development tooling for the Choctaw Nation of Oklahoma.",
+	"type": "module",
+	"license": "MIT",
+	"bin": {
+		"cno": "./dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"templates",
+		"configs"
+	],
+	"engines": {
+		"node": ">=26",
+		"npm": ">=12"
+	},
+	"scripts": {
+		"ai-zip": "rm -f dev-tools-ai.zip && git ls-files --cached --others --exclude-standard | sort -u | zip -q dev-tools-ai.zip -@",
+		"build": "tsc",
+		"typecheck": "tsc --noEmit",
+		"prepack": "npm run build",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"@types/semver": "^7.8.0",
+		"@wordpress/prettier-config": "^5.3.0",
+		"eslint": "^10.17.0",
+		"prettier": "npm:wp-prettier@^3.9.6",
+		"stylelint": "^18.2.0",
+		"typescript": "^7.0.2"
+	},
+	"dependencies": {
+		"@wordpress/eslint-plugin": "^29.0.0",
+		"semver": "^7.8.6",
+		"stylelint-config-standard-scss": "^18.0.0"
+	},
+	"exports": {
+		"./eslint": "./dist/configs/eslint.js",
+		"./stylelint": "./dist/configs/stylelint.js",
+		"./tsconfig.json": "./templates/tsconfig.json"
+	},
+	"peerDependencies": {
+		"eslint": "^10.4.0",
+		"stylelint": "^18.0.0"
+	}
+}

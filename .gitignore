@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+
+# Local environment
+.env
+.env.local
+
+# AI context archive
+/dev-tools-ai.zip

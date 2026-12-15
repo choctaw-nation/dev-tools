@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.3.0]
+
+### Added
+
+- Centralized development tooling through the `cno` CLI.
+- Repository inspection, provisioning, and legacy configuration migration.
+- Support for WordPress plugins and classic themes.
+- Shared ESLint, Stylelint, and TypeScript configurations.
+- WordPress Prettier provisioning.
+- Composer and PHP_CodeSniffer provisioning.
+- Git hook and GitHub Actions configuration.
+- Source file length validation with repository-specific exclusions.
+- Version consistency and increment validation.
+- Changelog validation and release preparation.
+- AI context archive generation.
+- Dependency installation failure recovery.
+
+### Changed
+
+- Adopted TypeScript 7 with TypeScript 6 API compatibility.
+- Standardized repository configuration and validation workflows.
+- Centralized previously repository-specific development tooling.
