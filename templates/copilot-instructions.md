@@ -7,6 +7,9 @@
 - Prioritize accessibility and human-readable code.
 - Delegate code formatting to repository linting tools.
 - Run applicable repository validation commands before completing work.
+- Never bypass validation checks or weaken enforcement to make validation pass.
+- Never discard existing developer changes.
+- Never commit, push, merge, tag, or deploy without explicit authorization.
 
 ## Testing
 

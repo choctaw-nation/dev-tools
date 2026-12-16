@@ -103,7 +103,3 @@ Provide a concise summary containing:
 
 - Never prepare a release unless explicitly requested.
 - Never invent undocumented changes.
-- Never bypass validation checks.
-- Never modify enforcement tooling to make a release pass.
-- Never discard existing developer changes.
-- Never commit, push, merge, tag, or deploy without explicit authorization.
