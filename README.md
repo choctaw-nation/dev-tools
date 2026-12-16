@@ -46,11 +46,65 @@ npx cno init
 - Git hook configuration
 - GitHub Actions integration
 - AI context packaging
+- Managed repository instructions for AI agents
+- On-demand agent-assisted remediation
+- Automated formatting and validation through Git hooks
 
 ## Supported Projects
 
 - WordPress plugins
 - Classic WordPress themes
+
+## Development Workflow
+
+The package establishes a shared enforcement contract across supported repositories.
+
+### Pre-commit
+
+- Format and lint staged source files.
+- Validate staged file lengths.
+- Validate version consistency and changelog requirements.
+
+### Pre-push
+
+- Validate JavaScript and stylesheet coding standards.
+- Run TypeScript validation when configured.
+- Validate Composer configuration and PHP coding standards for applicable projects.
+
+### Continuous Integration
+
+Provisioned repositories use a shared GitHub Actions workflow for pull request validation, with release-specific validation enabled for pull requests targeting `main`.
+
+## Agent-Assisted Remediation
+
+Provisioning provides managed repository instructions and an on-demand remediation skill for AI coding agents.
+
+Agents can assist with:
+
+- Resolving coding standards violations.
+- Migrating legacy configurations.
+- Resolving consumer-specific dependency conflicts.
+- Performing incremental refactors while preserving existing behavior.
+
+Provisioning does not automatically resolve every repository-specific issue. Developers remain responsible for reviewing and validating agent-generated changes.
+
+## Known Limitations
+
+### ESLint 10 Peer Dependencies
+
+The WordPress ESLint plugin (`@wordpress/eslint-plugin`) includes upstream dependencies that do not yet declare ESLint 10 compatibility:
+
+- `eslint-plugin-import`
+- `eslint-plugin-jsx-a11y`
+- `eslint-plugin-react`
+
+These incompatibilities may produce peer dependency warnings during installation and `ELSPROBLEMS` errors during dependency inspection.
+
+ESLint validation has passed integration testing in supported WordPress plugins and classic themes despite these warnings. Developers should still investigate installation and validation failures rather than assume all dependency conflicts are harmless.
+
+Review these warnings individually. A successful installation does not necessarily indicate full dependency compatibility.
+
+Hybrid themes, block themes, and non-WordPress projects are not currently supported.
 
 ## Development
 
