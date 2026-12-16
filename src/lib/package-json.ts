@@ -29,9 +29,10 @@ export function planPackageJson(
 	const manifest = JSON.parse( before ) as PackageManifest;
 	manifest.prettier ??= '@wordpress/prettier-config';
 
-	const { peerDependencies } = JSON.parse(
+	const { version, peerDependencies } = JSON.parse(
 		readFileSync( new URL( '../../package.json', import.meta.url ), 'utf8' )
 	) as {
+		version: string;
 		peerDependencies: Record< string, string >;
 	};
 
@@ -105,8 +106,7 @@ export function planPackageJson(
 		husky: '^9.1.7',
 		'lint-staged': '^17.7.0',
 		prettier: 'npm:wp-prettier@^3',
-		'@choctawnationofoklahoma/dev-tools':
-			'file:/tmp/choctawnationofoklahoma-dev-tools-0.3.0.tgz',
+		'@choctawnationofoklahoma/dev-tools': `^${ version }`,
 		'@wordpress/prettier-config': '^5.3.0',
 	};
 
@@ -117,9 +117,17 @@ export function planPackageJson(
 	}
 
 	if ( needsTypeScript ) {
+		const legacyAlias = 'npm:typescript@^7.0.2';
+
+		for ( const target of [ manifest.dependencies, dependencies ] ) {
+			if ( target?.[ '@typescript/native' ] === legacyAlias ) {
+				delete target[ '@typescript/native' ];
+			}
+		}
+
 		const typeScriptDependencies = {
 			typescript: 'npm:@typescript/typescript6@^6.0.2',
-			'@typescript/native': 'npm:typescript@^7.0.2',
+			'typescript-native': 'npm:typescript@^7.0.2',
 		};
 
 		for ( const [ name, constraint ] of Object.entries(

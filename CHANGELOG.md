@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Corrected ESLint global declarations to distinguish browser source code from Node.js development tooling.
+- Replaced the local test package path with a version-based npm dependency constraint.
 
 ## [0.3.0]
 
