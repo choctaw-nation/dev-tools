@@ -4,7 +4,7 @@ import { planPackageJson } from './package-json.js';
 import { planHusky } from './husky.js';
 import { planLintStaged } from './lint-staged.js';
 import { planGitHubActions } from './github-actions.js';
-import { planReleaseSkill, planCopilotInstructions } from './copilot.js';
+import { planCopilotSkill, planCopilotInstructions } from './copilot.js';
 import { planStylelint } from './linting.js';
 import { planTypeScript } from './typescript.js';
 import { planComposer } from './composer.js';
@@ -57,10 +57,7 @@ export function planProvisioning(
 		changes.push( packageChange );
 	}
 
-	const huskyChange = planHusky();
-	if ( huskyChange ) {
-		changes.push( huskyChange );
-	}
+	changes.push( ...planHusky() );
 
 	const lintStagedChange = planLintStaged();
 	if ( lintStagedChange ) {
@@ -71,11 +68,15 @@ export function planProvisioning(
 	if ( githubActionsChange ) {
 		changes.push( githubActionsChange );
 	}
-
-	const releaseSkillChange = planReleaseSkill();
-	if ( releaseSkillChange ) {
-		changes.push( releaseSkillChange );
-	}
+	const copilotSkills = [ 'prepare-release', 'remediate' ];
+	copilotSkills.forEach( ( skill ) => {
+		const change = planCopilotSkill(
+			skill as 'prepare-release' | 'remediate'
+		);
+		if ( change ) {
+			changes.push( change );
+		}
+	} );
 
 	const copilotChange = planCopilotInstructions();
 	if ( copilotChange ) {

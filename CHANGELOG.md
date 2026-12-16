@@ -6,7 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.3.0]
+## [0.4.0] - 2026-12-16
+
+### Added
+
+- Prettier formatting for staged JavaScript, TypeScript, CSS, and SCSS files.
+- Integration of WordPress Prettier into staged source file formatting.
+- Pre-push validation for JavaScript, TypeScript, and stylesheets.
+- Composer and PHP coding standards validation before pushing.
+- On-demand agent remediation skill for resolving validation failures through incremental, behavior-preserving changes.
+- Legacy Webpack configuration detection and agent-assisted ES module migration guidance.
+- Provisioning of managed repository instructions for AI coding agents.
+
+### Changed
+
+- Moved TypeScript validation from pre-commit to pre-push.
+- Consolidated general agent constraints into managed Copilot instructions.
+
+### Fixed
+
+- Corrected ESLint global declarations to distinguish browser source code from Node.js development tooling.
+- Replaced the local test package path with a version-based npm dependency constraint.
+- Resolved TypeScript 7 peer dependency compatibility issues.
+
+## [0.3.0] - 2026-12-14
 
 ### Added
 

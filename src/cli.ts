@@ -8,6 +8,7 @@ import { prepareRelease } from './commands/release-prepare.js';
 import { zipAi } from './commands/zip-ai.js';
 import { init } from './commands/init.js';
 import { lintPhp } from './commands/lint-php.js';
+import { checkPhp } from './commands/check-php.js';
 import { auditNpmScript } from './commands/audit-npm-script.js';
 
 /**
@@ -29,6 +30,7 @@ Commands:
   release-prepare    Prepare a release by updating version numbers and the changelog.
   zip-ai 		     Generate a ZIP archive containing the repository's AI context files.
   lint-php           Auto-fix and validate PHP files.
+  check-php           Validate Composer and PHP coding standards without modifying files.
   audit-npm-script   Inspect an npm package for lifecycle scripts and risky code patterns.
 
 Options:
@@ -138,6 +140,9 @@ async function main(): Promise< void > {
 
 		case 'lint-php':
 			process.exitCode = lintPhp( positionals.slice( 1 ) ) ? 0 : 1;
+			break;
+		case 'check-php':
+			checkPhp();
 			break;
 
 		case 'audit-npm-script': {

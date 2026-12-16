@@ -3,16 +3,19 @@ import { readFile } from './files.js';
 import type { FileChange } from './plan.js';
 
 /**
- * Plan changes to the organizational release preparation skill.
+ * Plan changes to a managed Copilot skill.
  *
+ * @param name Skill directory name.
  * @return Proposed change, or null if unchanged.
  */
-export function planReleaseSkill(): FileChange | null {
-	const path = '.github/skills/prepare-release/SKILL.md';
+export function planCopilotSkill(
+	name: 'prepare-release' | 'remediate'
+): FileChange | null {
+	const path = `.github/skills/${ name }/SKILL.md`;
 	const before = existsSync( path ) ? readFile( path ) : null;
 
 	const after = readFileSync(
-		new URL( '../../templates/prepare-release/SKILL.md', import.meta.url ),
+		new URL( `../../templates/${ name }/SKILL.md`, import.meta.url ),
 		'utf8'
 	);
 

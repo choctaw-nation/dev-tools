@@ -3,8 +3,8 @@ import { readFile } from './files.js';
 import type { FileChange } from './plan.js';
 
 const lintStagedConfig = `export default {
-	'*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}': 'eslint --fix',
-	'*.{css,scss}': 'stylelint --fix',
+	'*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}': [ 'prettier --write', 'eslint --fix' ],
+	'*.{css,scss}': [ 'prettier --write', 'stylelint --fix' ],
 	'*.php': 'cno lint-php',
 };
 `;

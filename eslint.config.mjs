@@ -1,17 +1,13 @@
 import { defineConfig } from 'eslint/config';
-import globals from 'globals';
 import createEslintConfig from './src/configs/eslint.ts';
 
-export default defineConfig([
-	...createEslintConfig(['src/**/*.ts']),
+export default defineConfig( [
+	...createEslintConfig( [ 'src/**/*.ts' ], [ 'src/**/*.ts' ] ),
 	{
 		name: 'cno/node-cli',
-		files: ['src/**/*.ts'],
-		languageOptions: {
-			globals: globals.nodeBuiltin,
-		},
+		files: [ 'src/**/*.ts' ],
 		rules: {
 			'no-console': 'off',
 		},
 	},
-]);
+] );
