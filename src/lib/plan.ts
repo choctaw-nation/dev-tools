@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { readFile } from './files.js';
 import type { Config } from '../config.js';
 import type { inspectRepository } from './inspect.js';
 import { planPackageJson } from './package-json.js';
@@ -55,6 +57,47 @@ export function planProvisioning(
 	);
 	if ( packageChange ) {
 		changes.push( packageChange );
+	}
+
+	const nvmrc = existsSync( '.nvmrc' ) ? readFile( '.nvmrc' ) : null;
+	const expectedNvmrc = '26\n';
+
+	if ( nvmrc !== expectedNvmrc ) {
+		changes.push( {
+			path: '.nvmrc',
+			before: nvmrc,
+			after: expectedNvmrc,
+		} );
+	}
+
+	const npmrc = existsSync( '.npmrc' ) ? readFile( '.npmrc' ) : null;
+	const npmrcLines = ( npmrc ?? '' ).split( /\r?\n/ );
+
+	if ( npmrcLines.at( -1 ) === '' ) {
+		npmrcLines.pop();
+	}
+
+	const preservedLines = npmrcLines.filter(
+		( line ) =>
+			! /^\s*min-release-age\s*=/.test( line ) &&
+			! /^\s*min-release-age-exclude\[\]\s*=\s*(['"]?)@choctawnationofoklahoma\/\*\1\s*(?:[#;].*)?$/.test(
+				line
+			)
+	);
+
+	const expectedNpmrc =
+		[
+			...preservedLines,
+			'min-release-age=1',
+			'min-release-age-exclude[]=@choctawnationofoklahoma/*',
+		].join( '\n' ) + '\n';
+
+	if ( npmrc !== expectedNpmrc ) {
+		changes.push( {
+			path: '.npmrc',
+			before: npmrc,
+			after: expectedNpmrc,
+		} );
 	}
 
 	changes.push( ...planHusky() );

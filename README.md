@@ -52,8 +52,38 @@ npx cno init
 
 ## Supported Projects
 
-- WordPress plugins
-- Classic WordPress themes
+- WordPress plugins & Themes
+
+## Development environment
+
+Dev-tools requires Node.js 26 or later and npm 12 or later.
+
+Running `cno init` automatically provisions:
+
+- `package.json` engine requirements.
+- `.nvmrc` targeting Node.js 26.
+- `.npmrc` with the following dependency installation policy:
+
+```ini
+min-release-age=1
+min-release-age-exclude[]=@choctawnationofoklahoma/*
+```
+
+The minimum release age reduces exposure to newly published, potentially compromised dependencies. Choctaw Nation packages are exempt to allow immediate installation of organizational releases.
+
+Existing unrelated `.npmrc` settings and exclusions are preserved.
+
+## Known limitations
+
+### ESLint peer dependencies
+
+The WordPress ESLint plugin supports ESLint 10, but some of its transitive dependencies have not updated their peer dependency declarations.
+
+Consequently, npm may report peer dependency warnings during installation, and `npm ls eslint` may report an invalid dependency tree.
+
+ESLint execution has been validated against WordPress plugin, classic theme, and hybrid theme repositories.
+
+Do not bypass peer dependency enforcement using `--force` or `--legacy-peer-deps`. This limitation will be reassessed when upstream dependencies are updated.
 
 ## Development Workflow
 

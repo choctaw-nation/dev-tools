@@ -4,6 +4,7 @@ import { readFile } from './files.js';
 import type { FileChange } from './plan.js';
 
 interface PackageManifest {
+	engines?: Record< string, string >;
 	scripts?: Record< string, string >;
 	dependencies?: Record< string, string >;
 	devDependencies?: Record< string, string >;
@@ -29,11 +30,17 @@ export function planPackageJson(
 	const manifest = JSON.parse( before ) as PackageManifest;
 	manifest.prettier ??= '@wordpress/prettier-config';
 
-	const { version, peerDependencies } = JSON.parse(
+	const { version, peerDependencies, engines } = JSON.parse(
 		readFileSync( new URL( '../../package.json', import.meta.url ), 'utf8' )
 	) as {
 		version: string;
 		peerDependencies: Record< string, string >;
+		engines: Record< string, string >;
+	};
+
+	manifest.engines = {
+		...manifest.engines,
+		...engines,
 	};
 
 	const scripts = ( manifest.scripts ??= {} );
