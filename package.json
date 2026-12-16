@@ -8,6 +8,14 @@
 	"bin": {
 		"cno": "dist/cli.js"
 	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/choctaw-nation/dev-tools.git"
+	},
+	"homepage": "https://github.com/choctaw-nation/dev-tools#readme",
+	"bugs": {
+		"url": "https://github.com/choctaw-nation/dev-tools/issues"
+	},
 	"files": [
 		"dist",
 		"templates",
