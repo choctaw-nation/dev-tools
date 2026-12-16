@@ -14,6 +14,14 @@ import { verifyProvisioning } from '../lib/verify.js';
  */
 export async function init(): Promise< void > {
 	const inspection = inspectRepository();
+	if ( inspection.hasLegacyWebpackConfig ) {
+		console.log(
+			styleText(
+				'yellow',
+				'Legacy webpack.config.js detected. Use the remediate skill to migrate the configuration to ES modules.'
+			)
+		);
+	}
 	const config = resolveConfig( inspection );
 	const eslintPlan = planEslint( config );
 

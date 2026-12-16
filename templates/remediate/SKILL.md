@@ -65,6 +65,17 @@ Provide a concise summary containing:
 
 Review whether meaningful changes require a changelog entry.
 
+## Legacy Webpack Configuration
+
+When `webpack.config.js` is present:
+
+- Inspect its module syntax and existing build scripts.
+- Migrate the configuration to `webpack.config.mjs`.
+- Replace CommonJS imports, exports and path resolution with ES module equivalents.
+- Update references to the configuration file.
+- Preserve existing entry points, output paths and build behavior.
+- Validate linting and the production build.
+
 ## Constraints
 
 - Do not introduce unrelated refactoring.

@@ -98,5 +98,6 @@ export function inspectRepository() {
 		composerFiles,
 		needsTypeScript,
 		workingTreeClean,
+		hasLegacyWebpackConfig: existsSync( 'webpack.config.js' ),
 	};
 }

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Pre-push validation for JavaScript, TypeScript, and stylesheets.
 - Composer and PHP coding standards validation before pushing.
 - On-demand agent remediation skill for resolving validation failures through incremental, behavior-preserving changes.
+- Legacy Webpack configuration detection and agent-assisted ES module migration guidance.
 
 ### Changed
 
