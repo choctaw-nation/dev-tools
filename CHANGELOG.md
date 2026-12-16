@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 
 - Prettier formatting for staged JavaScript, TypeScript, CSS, and SCSS files.
@@ -27,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Replaced the local test package path with a version-based npm dependency constraint.
 - Resolved TypeScript 7 peer dependency compatibility issues.
 
-## [0.3.0]
+## [0.3.0] - 2026-12-14
 
 ### Added
 
