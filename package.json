@@ -1,6 +1,6 @@
 {
 	"name": "@choctawnationofoklahoma/dev-tools",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"prettier": "@wordpress/prettier-config",
 	"description": "Standardized development tooling for the Choctaw Nation of Oklahoma.",
 	"type": "module",
@@ -17,9 +17,10 @@
 		"url": "https://github.com/choctaw-nation/dev-tools/issues"
 	},
 	"files": [
+		"configs",
 		"dist",
 		"templates",
-		"configs",
+		"tests",
 		"CHANGELOG.md"
 	],
 	"engines": {
@@ -33,6 +34,7 @@
 		"format:check": "prettier --check .",
 		"prepack": "npm run build",
 		"lint:js": "eslint \"src/**/*.ts\"",
+		"test": "npm run build && node --test tests/*.test.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"publishConfig": {
