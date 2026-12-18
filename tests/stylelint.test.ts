@@ -10,6 +10,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inspectRepository } from '../dist/lib/inspect.js';
+import { planProvisioning } from '../dist/lib/plan.js';
 import { planStylelint } from '../dist/lib/linting.js';
 import type { Config } from '../src/config.ts';
 
@@ -128,4 +130,50 @@ test( 'migration is idempotent', ( t ) => {
 	writeFileSync( 'stylelint.config.mjs', change.after );
 
 	assert.equal( planStylelint( config ), null );
+} );
+
+test( 'provisioning removes superseded Stylelint dependencies', ( t ) => {
+	const legacy = createFixture( t ).replace(
+		"_bs-breakpoints.scss',",
+		"_bs-breakpoints.scss',\n\t\t'**/custom.css',"
+	);
+
+	writeFileSync( 'stylelint.config.mjs', legacy );
+
+	writeFileSync(
+		'package.json',
+		JSON.stringify( {
+			name: 'example-theme',
+			version: '1.0.0',
+			devDependencies: {
+				stylelint: '^16.26.1',
+				'stylelint-config-standard-scss': '^16.0.0',
+				'stylelint-scss': '^6.13.0',
+				'@wordpress/scripts': '^38.0.1',
+			},
+		} )
+	);
+
+	const changes = planProvisioning(
+		inspectRepository(),
+		config,
+		null,
+		false
+	);
+
+	const packageChange = changes.find(
+		( change ) => change.path === 'package.json'
+	);
+
+	assert.ok( packageChange?.after );
+
+	const { devDependencies } = JSON.parse( packageChange.after );
+
+	assert.equal( devDependencies.stylelint, '^18.0.0' );
+	assert.equal(
+		devDependencies[ 'stylelint-config-standard-scss' ],
+		'^18.0.0'
+	);
+	assert.equal( devDependencies[ 'stylelint-scss' ], undefined );
+	assert.equal( devDependencies[ '@wordpress/scripts' ], '^38.0.1' );
 } );
