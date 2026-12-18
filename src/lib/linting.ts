@@ -139,24 +139,68 @@ export function planEslint( config: Config ): EslintPlan {
 	};
 }
 
+const stylelintIgnoreFilesPattern = /^\tignoreFiles: \[([\s\S]*?)\],$/m;
+
+/**
+ * Extract static exclusions from a legacy Stylelint configuration.
+ *
+ * @param content Stylelint configuration contents.
+ * @return Exclusions, or null if the array cannot be safely migrated.
+ */
+function extractStylelintIgnoreFiles( content: string ): string[] | null {
+	const entries = content.match( stylelintIgnoreFilesPattern )?.[ 1 ];
+
+	if (
+		entries === undefined ||
+		! /^\s*(?:'[^'\\\r\n]+'\s*(?:,\s*'[^'\\\r\n]+'\s*)*,?)?\s*$/.test(
+			entries
+		)
+	) {
+		return null;
+	}
+
+	return [ ...entries.matchAll( /'[^'\\\r\n]+'/g ) ].map( ( match ) =>
+		match[ 0 ].slice( 1, -1 )
+	);
+}
+
 /**
  * Generate the consumer Stylelint configuration.
  *
- * @param config     Repository configuration.
- * @param sourceRoot WordPress source directory.
+ * @param config              Repository configuration.
+ * @param sourceRoot          WordPress source directory.
+ * @param existingIgnoreFiles Existing repository exclusions.
  * @return Stylelint configuration contents.
  */
-function generateStylelintConfig( config: Config, sourceRoot: string ): string {
-	const ignoreFiles = [ '**/node_modules/**', '**/vendor/**', '**/build/**' ];
+function generateStylelintConfig(
+	config: Config,
+	sourceRoot: string,
+	existingIgnoreFiles: string[] = []
+): string {
+	const defaults = [ '**/node_modules/**', '**/vendor/**', '**/build/**' ];
 
 	if ( config.type === 'theme' ) {
-		ignoreFiles.push(
-			join( sourceRoot, 'src/styles/abstracts/_bs-breakpoints.scss' )
+		const legacyBreakpoint = join(
+			sourceRoot,
+			'src/styles/abstracts/_bs_breakpoints.scss'
+		);
+
+		defaults.push(
+			existingIgnoreFiles.includes( legacyBreakpoint )
+				? legacyBreakpoint
+				: join(
+						sourceRoot,
+						'src/styles/abstracts/_bs-breakpoints.scss'
+					)
 		);
 	}
 
+	const ignoreFiles = [
+		...new Set( [ ...defaults, ...existingIgnoreFiles ] ),
+	];
+
 	const formattedIgnoreFiles =
-		config.type === 'theme'
+		config.type === 'theme' || ignoreFiles.length > 3
 			? `[\n${ ignoreFiles.map( ( file ) => `\t\t'${ file }',` ).join( '\n' ) }\n\t]`
 			: `[ ${ ignoreFiles.map( ( file ) => `'${ file }'` ).join( ', ' ) } ]`;
 
@@ -196,19 +240,7 @@ function normalizeLegacyStylelint( content: string ): string {
 			'Expected selector class to be kebab-case or BEM-style',
 			'Expected class selector to be kebab-case or BEM (block__element--modifier)'
 		)
-		.replace(
-			/^\tignoreFiles: \[([\s\S]*?)\],$/m,
-			( _match: string, files: string ) => {
-				const entries = files
-					.trim()
-					.replace( /,$/, '' )
-					.split( ',' )
-					.map( ( file ) => file.trim() )
-					.filter( ( file ) => file !== "'**/vendor/**'" );
-
-				return `\tignoreFiles: [ ${ entries.join( ', ' ) } ],`;
-			}
-		)
+		.replace( stylelintIgnoreFilesPattern, '\tignoreFiles: [],' )
 		.trim();
 }
 
@@ -221,15 +253,13 @@ function normalizeLegacyStylelint( content: string ): string {
 export function planStylelint( config: Config ): FileChange | null {
 	const path = 'stylelint.config.mjs';
 	const before = existsSync( path ) ? readFile( path ) : null;
+	if ( before?.includes( '@choctawnationofoklahoma/dev-tools/stylelint' ) ) {
+		return null;
+	}
+	const { sourceRoot } = resolvePaths( config );
+	let existingIgnoreFiles: string[];
 
 	if ( before !== null ) {
-		if (
-			before.includes( '@choctawnationofoklahoma/dev-tools/stylelint' )
-		) {
-			return null;
-		}
-
-		const { sourceRoot } = resolvePaths( config );
 		const legacy = readFileSync(
 			new URL(
 				`../../templates/legacy/stylelint-${ config.type }.mjs`,
@@ -238,37 +268,38 @@ export function planStylelint( config: Config ): FileChange | null {
 			'utf8'
 		).replaceAll( 'wp-content/themes/cno-starter-theme', sourceRoot );
 
+		const exclusions = extractStylelintIgnoreFiles( before );
 		const normalizedBefore = normalizeLegacyStylelint( before );
 		const normalizedLegacy = normalizeLegacyStylelint( legacy );
 
-		const legacyWithoutBem = normalizedLegacy
-			.replace(
-				/\n\t\t\/\/ Allow kebab-case and BEM[^\n]*\n\t\t'selector-class-pattern': \[[\s\S]*?\n\t\t\],/,
-				''
-			)
-			.replace( '_bs-breakpoints.scss', '_bs_breakpoints.scss' );
+		const legacyWithoutBem = normalizedLegacy.replace(
+			/\n\t\t\/\/ Allow kebab-case and BEM[^\n]*\n\t\t'selector-class-pattern': \[[\s\S]*?\n\t\t\],/,
+			''
+		);
 
 		const isRecognized =
 			normalizedBefore === normalizedLegacy ||
 			( config.type === 'theme' &&
 				normalizedBefore === legacyWithoutBem );
 
-		if ( ! isRecognized ) {
+		if ( ! isRecognized || exclusions === null ) {
 			console.warn(
 				`${ path }: Custom configuration preserved. Manual migration required.`
 			);
 
 			return null;
 		}
+
+		existingIgnoreFiles = exclusions;
+	} else {
+		existingIgnoreFiles = [];
 	}
 
-	const { sourceRoot } = resolvePaths( config );
-	const after = before?.includes( '_bs_breakpoints.scss' )
-		? generateStylelintConfig( config, sourceRoot ).replace(
-				'_bs-breakpoints.scss',
-				'_bs_breakpoints.scss'
-			)
-		: generateStylelintConfig( config, sourceRoot );
+	const after = generateStylelintConfig(
+		config,
+		sourceRoot,
+		existingIgnoreFiles
+	);
 
 	return before === after ? null : { path, before, after };
 }

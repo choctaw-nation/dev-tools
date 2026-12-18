@@ -33,6 +33,7 @@
 		"format:check": "prettier --check .",
 		"prepack": "npm run build",
 		"lint:js": "eslint \"src/**/*.ts\"",
+		"test": "npm run build && node --test tests/*.test.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"publishConfig": {
