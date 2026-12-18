@@ -17,9 +17,10 @@
 		"url": "https://github.com/choctaw-nation/dev-tools/issues"
 	},
 	"files": [
+		"configs",
 		"dist",
 		"templates",
-		"configs",
+		"tests",
 		"CHANGELOG.md"
 	],
 	"engines": {

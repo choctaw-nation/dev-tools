@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Document dependency-independent CLI bootstrapping for existing repositories.
+- Files array includes new tests for AI context archive generation.
 
 ## [1.0.0] - 2026-12-16
 
