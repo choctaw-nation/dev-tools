@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Preserve repository-specific Stylelint exclusions when migrating recognized legacy configurations.
 
+### Changed
+
+- Document dependency-independent CLI bootstrapping for existing repositories.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
