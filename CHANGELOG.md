@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Preserve repository-specific Stylelint exclusions when migrating recognized legacy configurations.
+- Prevent inherited npm package options from interfering with dependency installation during CLI bootstrapping.
 
 ### Changed
 
