@@ -14,6 +14,20 @@ import type { FileChange } from './plan.js';
 import { resolvePaths } from './paths.js';
 
 /**
+ * Create an installation environment without inherited npm exec package options.
+ *
+ * @return Child process environment.
+ */
+function getInstallEnvironment(): NodeJS.ProcessEnv {
+	const env = { ...process.env };
+
+	delete env.npm_config_package;
+	delete env.NPM_CONFIG_PACKAGE;
+
+	return env;
+}
+
+/**
  * Run npm install while preserving live output and capturing errors.
  *
  * @return Installation result and captured error output.
@@ -24,6 +38,7 @@ function runNpmInstall(): Promise< {
 } > {
 	return new Promise( ( resolve, reject ) => {
 		const child = spawn( 'npm', [ 'install' ], {
+			env: getInstallEnvironment(),
 			stdio: [ 'inherit', 'inherit', 'pipe' ],
 		} );
 
@@ -191,6 +206,7 @@ export async function installDependencies(
 			} else {
 				execFileSync( command, args, {
 					cwd,
+					env: getInstallEnvironment(),
 					stdio: 'inherit',
 				} );
 			}

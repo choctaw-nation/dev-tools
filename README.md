@@ -22,9 +22,21 @@ The package aims to:
 
 ## Installation
 
-```sh
-npm install --save-dev @choctawnationofoklahoma/dev-tools
+### Provision an existing repository
+
+From the repository root, ensure your working tree is clean and run:
+
+```bash
+npm exec --package=@choctawnationofoklahoma/dev-tools@latest -- cno init
 ```
+
+Review and approve the proposed changes.
+
+This command runs the provisioning CLI without requiring dev-tools to be installed locally first, avoiding peer dependency conflicts with legacy tooling.
+
+Once provisioning succeeds, use `cno init` to check for configuration updates.
+
+Custom configurations and unresolved dependency conflicts may require manual remediation.
 
 ## Getting Started
 
